@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modulo Consenso Privacy Newmeg S.r.l.</title>
+    
+    <!-- 1. Tailwind CSS per lo stile -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. React e ReactDOM (UMD builds) -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+
+    <!-- 3. Babel per compilare JSX nel browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Stili per la stampa -->
+    <style>
+      @media print {
+        body {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+          font-family: 'Times New Roman', Times, serif;
+          margin: 0;
+          padding: 0;
+          font-size: 10pt; /* Dimensione font base per la stampa */
+        }
+        .no-print {
+          display: none !important;
+        }
+        .print-container {
+          display: block !important;
+          padding: 2cm; /* Margini standard per un A4 */
+        }
+        .print-break-before {
+            break-before: page;
+        }
+      }
+    </style>
+
+  </head>
+  <body class="bg-slate-100">
+    <!-- L'applicazione React verrà montata qui -->
+    <div id="root"></div>
+
+    <!-- 4. Tutto il codice dell'applicazione React (JavaScript + JSX) -->
+    <script type="text/babel" data-presets="react">
+      // React e ReactDOM sono ora disponibili come variabili globali.
+      const { useState, useCallback, Fragment } = React;
+      
+      const PRIVACY_POLICY = {
+        title: "INFORMATIVA PRIVACY",
+        intro: [
+          "Ai sensi e per gli effetti di cui all’art. 13, del Regolamento UE 2016/679 relativo alla protezione delle persone fisiche con riguardo al trattamento dei dati personali, nonché alla libera circolazione di tali dati e che abroga la direttiva 95/46/CE e successive modifiche",
+          "Gentile Cliente/Fornitore",
+          "Desideriamo informare nuovamente che il Regolamento Europeo n. 679 del 27 aprile 2016 sul trattamento dei dati personali prevede la tutela delle persone fisiche con riguardo al trattamento dei dati personali.",
+          "Ai sensi dell'articolo 13 del REG. UE 2016/679 e successive modifiche, La invitiamo, pertanto, a prendere atto della informativa e ad esprimere ulteriormente il consenso al trattamento dei dati, firmando e restituendo l’allegata scheda anche via mail."
+        ],
+        sections: [
+          {
+            title: "1. Estremi identificativi del Titolare",
+            content: "Il Titolare del trattamento è l’impresa NEWMEG s.r.l. con sede in Cento Via Ferrarese 30/a in persona del suo legale rappresentate pro tempore sig. Ferioli Marco mail info@newmeg.com pec newmeg@pec.it"
+          },
+          {
+            title: "2. Finalità del trattamento",
+            content: "Il trattamento dei dati personali forniti è finalizzato unicamente a (l’elencazione è a mero titolo esemplificativo):",
+            points: [
+              "a) esecuzione del contratto;",
+              "b) adempimento di obblighi previsti da leggi connessi al rapporto contrattuale;",
+              "c) gestione del contratto, ad esempio rapporti con agenti, rappresentanti, committenti e/o appaltatori, fornitori, gestori ecc ecc ;",
+              "d) eventuali collaborazioni professionali esterne per l’adempimento degli obblighi di legge;",
+              "e) tutela dei diritti contrattuali;",
+              "f) analisi statistiche interne;",
+              "g) attività di marketing attraverso l’invio di materiale promozionale e pubblicitario inerente prodotti o servizi analoghi a quelli oggetto del rapporto commerciale in essere;"
+            ],
+            footer: "La base giuridica del trattamento è il contratto, nonché l’esplicito consenso."
+          },
+          {
+            title: "3. Modalità del trattamento",
+            content: "I dati personali verranno trattati in forma cartacea, informatizzata e telematica ed inseriti nelle pertinenti banche dati cui potranno accedere gli incaricati al trattamento dei dati. Il trattamento potrà anche essere effettuato da terzi che forniscono specifici servizi elaborativi, amministrativi o strumentali necessari per il raggiungimento delle finalità di cui sopra. Tutte le operazioni di trattamento dei dati sono attuate in modo da garantire l’integrità, la riservatezza e la disponibilità dei dati personali."
+          },
+          {
+            title: "4. Periodo di conservazione dei dati",
+            content: "I dati forniti verranno conservati per tutta la durata del rapporto contrattuale."
+          },
+          {
+            title: "5. Ambito di comunicazione e diffusione dei dati",
+            content: "In relazione alle finalità indicate al punto 2 i dati potranno essere comunicati ai seguenti soggetti : aziende di Telecomunicazione, agenti di commercio, segnalatori commerciali, collaboratori, fornitori, commercialisti; istituti bancari per la gestione di incassi e pagamenti; amministrazioni finanziarie o istituti pubblici in adempimento di obblighi normativi; società e studi legali per la tutela dei diritti contrattuali; agenti, rappresentanti, fornitori, gestori; committente e/o appaltatore nell’ambito del contratto di appalto/subappalto (anche per assolvere agli oneri derivanti dalla responsabilità solidale ex art. 29 del D.Lgs. n. 276/2003)"
+          },
+          {
+            title: "6. Diritti di cui agli artt. 15, 16, 17 18, 20, 21 e 22 del REG. UE 2016/679",
+            content: "La informiamo che in qualità di interessato ha oltre il diritto di proporre reclamo a all’Autorità di controllo, i diritti qui sotto elencati, che potrà far valere rivolgendo apposita richiesta al Titolare del trattamento e/o al responsabile del trattamento, come indicati al punto 1. l’elencazione è semplificata ai soli articoli del Regolamento",
+            subSections: [
+              { title: "Art. 15-Diritto di accesso", content: "L’interessato ha il diritto di ottenere dal titolare del trattamento la conferma che sia o meno in corso un trattamento di dati personali che lo riguardano e in tal caso, di ottenere l’accesso ai dati personali e alle informazioni riguardanti il trattamento." },
+              { title: "Art. 16 - Diritto di rettifica", content: "L'interessato ha il diritto di ottenere dal titolare del trattamento la rettifica dei dati personali inesatti che lo riguardano senza ingiustificato ritardo. Tenuto conto delle finalità del trattamento, l'interessato ha il diritto di ottenere l'integrazione dei dati personali incompleti, anche fornendo una dichiarazione integrativa." },
+              { title: "Art. 17 - Diritto alla cancellazione (diritto all’oblio)", content: "L'interessato ha il diritto di ottenere dal titolare del trattamento la cancellazione dei dati personali che lo riguardano senza ingiustificato ritardo e il titolare del trattamento ha l'obbligo di cancellare senza ingiustificato ritardo i dati personali." },
+              { title: "Art. 18 - Diritto di limitazione del trattamento", content: "L'interessato ha il diritto di ottenere dal titolare del trattamento la limitazione del trattamento quando ricorre una delle seguenti ipotesi:", points: ["a) l'interessato contesta l'esattezza dei dati personali, per il periodo necessario al titolare del trattamento per verificare l'esattezza di tali dati personali;", "b) il trattamento è illecito e l'interessato si oppone alla cancellazione dei dati personali e chiede invece che ne sia limitato l'utilizzo;", "c) benché il titolare del trattamento non ne abbia più bisogno ai fini del trattamento, i dati personali sono necessari all'interessato per l'accertamento, l'esercizio o la difesa di un diritto in sede giudiziaria;", "d) l'interessato si è opposto al trattamento ai sensi dell'articolo 21, paragrafo 1, in attesa della verifica in merito all'eventuale prevalenza dei motivi legittimi del titolare del trattamento rispetto a quelli dell'interessato."] },
+              { title: "Art. 20 - Diritto alla portabilità dei dati", content: "L'interessato ha il diritto di ricevere in un formato strutturato, di uso comune e leggibile da dispositivo automatico i dati personali che lo riguardano forniti a un titolare del trattamento e ha il diritto di trasmettere tali dati a un altro titolare del trattamento senza impedimenti da parte del titolare del trattamento cui li ha forniti. Nell'esercitare i propri diritti relativamente alla portabilità dei dati a norma del paragrafo 1, l'interessato ha il diritto di ottenere la trasmissione diretta dei dati personali da un titolare del trattamento all'altro, se tecnicamente fattibile." },
+              { title: "Art. 21 - Diritto di opposizione", content: "L'interessato ha il diritto di opporsi in qualsiasi momento, per motivi connessi alla sua situazione particolare, al trattamento dei dati personali che lo riguardano ai sensi dell'articolo 6, paragrafo 1, lettere e) o f), compresa la profilazione sulla base di tali disposizioni." },
+              { title: "Art. 22 - Diritto di non essere sottoposto a processo decisionale automatizzato, compresa la profilazione", content: "L'interessato ha il diritto di non essere sottoposto a una decisione basata unicamente sul trattamento automatizzato, compresa la profilazione, che produca effetti giuridici che lo riguardano o che incida in modo analogo significativamente sulla sua persona." }
+            ]
+          }
+        ]
+      };
+      
+      const CONSENT_DECLARATION = `Il sottoscritto Cliente / Fornitore dichiara di avere ricevuto le informazioni di cui all'art. 13 del Regolamento UE 2016/679, in particolare riguardo ai diritti riconosciuti dal Regolamento UE 2016/679 e di acconsentire, ai sensi e per gli effetti dell'art. 7 e ss. del Regolamento, al trattamento dei dati personali, anche particolari, con le modalità e per le finalità indicate nella informativa stessa, comunque strettamente connesse e strumentali alla gestione delle finalità di cui al punto 2 dell'informativa.`;
+      
+      const REVOCATION_NOTICE = `Revoca del consenso al trattamento Si ricorda che, ai sensi dell'art. 7 del Regolamento, è riconosciuta la facoltà di revocare per iscritto il consenso al trattamento dei dati personali.`;
+
+      const InputField = ({ id, label, value, onChange, placeholder, type = 'text', required = false, error }) => {
+        const errorClasses = error ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500';
+        
+        return (
+          <div>
+            <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
+              {label} {required && <span className="text-red-500">*</span>}
+            </label>
+            <input
+              type={type}
+              id={id}
+              name={id}
+              value={value}
+              onChange={onChange}
+              placeholder={placeholder}
+              required={required}
+              className={`mt-1 block w-full rounded-md shadow-sm sm:text-sm transition duration-150 ease-in-out ${errorClasses}`}
+            />
+            {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+          </div>
+        );
+      };
+      
+      const PrivacyPolicyText = () => (
+        <div className="space-y-4">
+            <h2 className="text-base font-bold text-black border-b border-gray-400 pb-2 mb-4">{PRIVACY_POLICY.title}</h2>
+            {PRIVACY_POLICY.intro.map((p, i) => <p key={`intro-${i}`}>{p}</p>)}
+            {PRIVACY_POLICY.sections.map((section, i) => (
+                <div key={`section-${i}`} className="space-y-2 pt-2">
+                    <h3 className="font-bold text-sm text-black">{section.title}</h3>
+                    <p>{section.content}</p>
+                    {section.points && <ul className="list-disc list-inside space-y-1 pl-4">{section.points.map((point, j) => <li key={`point-${i}-${j}`}>{point}</li>)}</ul>}
+                    {section.footer && <p>{section.footer}</p>}
+                    {section.subSections && section.subSections.map((sub, j) => (
+                        <div key={`sub-${i}-${j}`} className="ml-4 space-y-2 pt-1">
+                            <h4 className="font-bold text-xs text-black">{sub.title}</h4>
+                            <p>{sub.content}</p>
+                            {sub.points && <ul className="list-disc list-inside space-y-1 pl-4">{sub.points.map((point, k) => <li key={`sub-point-${j}-${k}`}>{point}</li>)}</ul>}
+                        </div>
+                    ))}
+                </div>
+            ))}
+        </div>
+      );
+      
+      // Funzione per ottenere la data odierna in formato YYYY-MM-DD
+      const getFormattedToday = () => {
+          const today = new Date();
+          const year = today.getFullYear();
+          const month = String(today.getMonth() + 1).padStart(2, '0');
+          const day = String(today.getDate()).padStart(2, '0');
+          return `${year}-${month}-${day}`;
+      };
+
+      const initialFormData = {
+        name: '',
+        address: '',
+        city: '',
+        vatOrTaxCode: '',
+        signatureLocation: '',
+        signatureDate: getFormattedToday(), // Precompila con la data odierna
+      };
+
+      const App = () => {
+        const [formData, setFormData] = useState(initialFormData);
+        const [errors, setErrors] = useState({});
+        const [hasAgreed, setHasAgreed] = useState(false);
+        const [marketingConsent, setMarketingConsent] = useState(false);
+
+        const handleChange = useCallback((e) => {
+          const { name, value } = e.target;
+          setFormData(prev => ({ ...prev, [name]: value }));
+          if (errors[name]) {
+            setErrors(prev => ({ ...prev, [name]: undefined }));
+          }
+        }, [errors]);
+
+        const validateForm = () => {
+          const newErrors = {};
+          if (!formData.name.trim()) newErrors.name = 'Nome / Ragione sociale è obbligatorio.';
+          if (!formData.address.trim()) newErrors.address = 'Indirizzo è obbligatorio.';
+          if (!formData.city.trim()) newErrors.city = 'Città è obbligatoria.';
+          if (!formData.vatOrTaxCode.trim()) newErrors.vatOrTaxCode = 'Partita IVA / Codice Fiscale è obbligatorio.';
+          if (!formData.signatureLocation.trim()) newErrors.signatureLocation = 'Luogo della firma è obbligatorio.';
+          if (!formData.signatureDate.trim()) newErrors.signatureDate = 'Data della firma è obbligatoria.';
+          if (!hasAgreed) newErrors.agreement = 'È necessario accettare i termini per poter stampare.';
+
+          setErrors(newErrors);
+          return Object.keys(newErrors).length === 0;
+        };
+
+        const handlePrint = () => {
+          if (validateForm()) {
+            window.print();
+          }
+        };
+        
+        const formattedDate = formData.signatureDate ? new Date(formData.signatureDate).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+
+
+        return (
+          <Fragment>
+            {/* --- VERSIONE STAMPABILE (NASCOSTA SU SCHERMO) --- */}
+            <div className="print-container hidden">
+              <header className="mb-8 text-xs text-black">
+                <div className="grid grid-cols-2 gap-x-8">
+                    <div>
+                        <h1 className="text-xl font-bold">NEUMEG S.r.l.</h1>
+                        <p className="italic">Corporate Gateway</p>
+                    </div>
+                    <div className="text-right">
+                        <p><strong>Sede Legale:</strong> Via Ferrarese 30/A - 44042 Cento (FE)</p>
+                        <p><strong>Sede Operativa:</strong> Via Dodici Morelli 75/C - 44045 - Dodici Morelli (FE)</p>
+                        <p><strong>P.I. e C.F.</strong> 03388411203</p>
+                        <p><strong>Numero REA:</strong> FE-215672 <strong>T.</strong> +39 051.082.6506</p>
+                    </div>
+                </div>
+              </header>
+
+              <section className="my-8 py-4 border-t border-b border-gray-300">
+                <p className="mb-2"><strong>Spettabile Azienda:</strong></p>
+                <div className="space-y-1 pl-4">
+                    <p><strong>Ragione Sociale:</strong> {formData.name}</p>
+                    <p><strong>Indirizzo:</strong> {formData.address}</p>
+                    <p><strong>Città:</strong> {formData.city}</p>
+                    <p><strong>Partita IVA / Codice Fiscale:</strong> {formData.vatOrTaxCode}</p>
+                </div>
+              </section>
+
+              <main>
+                <PrivacyPolicyText />
+              </main>
+
+              <footer className="mt-8 pt-4 text-sm print-break-before">
+                <div className="mb-12">
+                  <p className="mb-2">Per presa visione</p>
+                  <p className="font-bold">Timbro e Firma</p>
+                  <div className="mt-16 border-b border-gray-500"></div>
+                </div>
+                
+                <h3 className="text-center font-bold text-base mb-4">CONSENSO AL TRATTAMENTO DEI DATI PERSONALI REGOLAMENTO (UE) 2016/679</h3>
+                
+                <p className="mb-8">{CONSENT_DECLARATION}</p>
+                
+                 <div className="mb-8">
+                    <p><strong>Consenso al Marketing:</strong> {marketingConsent ? 'Acconsento' : 'Non acconsento'}</p>
+                </div>
+                
+                <div className="flex justify-between items-end">
+                    <div>
+                        <p className="font-bold">Luogo, data</p>
+                        <p>{formData.signatureLocation}, {formattedDate}</p>
+                    </div>
+                    <div className="w-2/5">
+                        <p className="font-bold">Timbro e Firma</p>
+                        <div className="mt-16 border-b border-gray-500"></div>
+                    </div>
+                </div>
+
+                <p className="mt-12 text-xs">{REVOCATION_NOTICE}</p>
+              </footer>
+
+            </div>
+
+            {/* --- VERSIONE A SCHERMO (NASCOSTA IN STAMPA) --- */}
+            <div className="no-print min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8">
+                <div className="bg-white rounded-xl shadow-2xl p-8 max-w-4xl w-full space-y-8">
+                    <div>
+                        <h1 className="text-center text-3xl font-extrabold text-slate-900">
+                           Modulo di consenso Privacy Newmeg S.r.l.
+                        </h1>
+                        <p className="mt-2 text-center text-sm text-slate-600">
+                          Compila i campi sottostanti per fornire il tuo consenso.
+                        </p>
+                        <p className="mt-1 text-center text-xs text-gray-500">
+                          Questa applicazione è di proprietà esclusiva di Newmeg S.r.l. È vietata la riproduzione o l'utilizzo improprio non autorizzato.
+                        </p>
+                    </div>
+
+                    <div className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <InputField id="name" label="Nome e Cognome / Ragione sociale" value={formData.name} onChange={handleChange} required error={errors.name} />
+                            <InputField id="vatOrTaxCode" label="Partita IVA / Codice Fiscale" value={formData.vatOrTaxCode} onChange={handleChange} required error={errors.vatOrTaxCode} />
+                            <InputField id="address" label="Indirizzo completo" value={formData.address} onChange={handleChange} required error={errors.address} />
+                            <InputField id="city" label="Città" value={formData.city} onChange={handleChange} required error={errors.city} />
+                            <InputField id="signatureLocation" label="Luogo della firma" value={formData.signatureLocation} onChange={handleChange} required error={errors.signatureLocation} />
+                            <InputField id="signatureDate" label="Data della firma" value={formData.signatureDate} onChange={handleChange} type="date" required error={errors.signatureDate} />
+                        </div>
+
+                        <div className="space-y-4">
+                            <h2 className="text-xl font-bold text-slate-800 border-b pb-2">{PRIVACY_POLICY.title}</h2>
+                            <div className="max-h-80 overflow-y-auto p-4 border rounded-md bg-slate-50 text-slate-700 space-y-4">
+                                {PRIVACY_POLICY.intro.map((p, i) => <p key={`intro-${i}`} className="text-sm">{p}</p>)}
+                                {PRIVACY_POLICY.sections.map((section, i) => (
+                                <div key={`section-${i}`} className="space-y-2">
+                                    <h3 className="font-semibold text-slate-800 text-base">{section.title}</h3>
+                                    <p className="text-sm">{section.content}</p>
+                                    {section.points && <ul className="list-disc list-inside space-y-1 text-sm">{section.points.map((point, j) => <li key={`point-${i}-${j}`}>{point}</li>)}</ul>}
+                                    {section.footer && <p className="text-sm">{section.footer}</p>}
+                                    {section.subSections && section.subSections.map((sub, j) => (
+                                        <div key={`sub-${i}-${j}`} className="ml-4 space-y-2">
+                                            <h4 className="font-semibold text-slate-800 text-sm">{sub.title}</h4>
+                                            <p className="text-sm">{sub.content}</p>
+                                            {sub.points && <ul className="list-disc list-inside space-y-1 text-sm">{sub.points.map((point, k) => <li key={`sub-point-${j}-${k}`}>{point}</li>)}</ul>}
+                                        </div>
+                                    ))}
+                                </div>
+                                ))}
+                            </div>
+                        </div>
+                        
+                        <div className="flex items-start">
+                          <div className="flex items-center h-5">
+                            <input
+                              id="marketing"
+                              name="marketing"
+                              type="checkbox"
+                              checked={marketingConsent}
+                              onChange={(e) => setMarketingConsent(e.target.checked)}
+                              className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                            />
+                          </div>
+                          <div className="ml-3 text-sm">
+                            <label htmlFor="marketing" className="font-medium text-gray-700">
+                              Mi piacerebbe ricevere aggiornamenti su prodotti, novità e offerte speciali da Newmeg S.r.l.!
+                            </label>
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-start">
+                            <div className="flex items-center h-5">
+                                <input
+                                id="agreement"
+                                name="agreement"
+                                type="checkbox"
+                                checked={hasAgreed}
+                                onChange={(e) => {
+                                    setHasAgreed(e.target.checked);
+                                    if (errors.agreement) {
+                                        setErrors(prev => ({...prev, agreement: undefined}));
+                                    }
+                                }}
+                                className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                                />
+                            </div>
+                            <div className="ml-3 text-sm">
+                                <label htmlFor="agreement" className="font-medium text-gray-700">
+                                Dichiaro di aver letto l'informativa e di prestare il consenso al trattamento dei dati.
+                                </label>
+                                {errors.agreement && <p className="text-red-600">{errors.agreement}</p>}
+                            </div>
+                        </div>
+
+                        <div>
+                        <button
+                            type="button"
+                            onClick={handlePrint}
+                            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out"
+                        >
+                            Stampa il modulo da firmare
+                        </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+          </Fragment>
+        );
+      };
+
+      const rootElement = document.getElementById('root');
+      if (!rootElement) {
+        throw new Error("Could not find root element to mount to");
+      }
+
+      const root = ReactDOM.createRoot(rootElement);
+      root.render(
+        <React.StrictMode>
+          <App />
+        </React.StrictMode>
+      );
+    </script>
+  </body>
+</html>
